@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Breadcrumb } from '@zendeskgarden/react-breadcrumbs';
-import { Anchor, Button } from '@zendeskgarden/react-buttons';
-import { Checkbox, Field, Fieldset, Hint, Input, Label, Message, Radio, Textarea } from '@zendeskgarden/react-forms';
+import { Button } from '@zendeskgarden/react-buttons';
+import { Checkbox, Field, Fieldset, Hint, Input, Label, Message, Textarea } from '@zendeskgarden/react-forms';
+import { Tiles } from '@zendeskgarden/react-forms';
+import { Icons } from '../icons';
 import { Notification, Title as NTitle, useToast } from '@zendeskgarden/react-notifications';
 import { Spinner } from '@zendeskgarden/react-loaders';
-import { Span, XL } from '@zendeskgarden/react-typography';
 import { ApiError, createTicket, updateStatus } from '../api';
 import { SOURCES } from '../types';
 import type { View } from '../components/Shell';
@@ -48,17 +48,16 @@ export default function NewTicketPage({ onView, onCreated }: { onView: (v: View)
   };
 
   return (
-    <div style={{ maxWidth: 640 }}>
-      <Breadcrumb>
-        <Anchor href="#" onClick={e => { e.preventDefault(); onView('home'); }}>Início</Anchor>
-        <Span>Novo chamado</Span>
-      </Breadcrumb>
-      <XL tag="h1" style={{ margin: '8px 0 4px' }}>Simular webhook de marketplace</XL>
-      <p style={{ marginTop: 0, color: '#68737d' }}>
-        Envia um chamado como se tivesse chegado de um canal de vendas, via <code>POST /tickets/</code>.
-      </p>
+    <div style={{ maxWidth: 720 }}>
+      <div className="rise">
+        <span className="eyebrow">Novo chamado</span>
+        <h1 className="display" style={{ fontSize: 'clamp(2rem, 3.4vw, 2.8rem)', margin: '10px 0 8px' }}>Simular um webhook</h1>
+        <p style={{ margin: 0, color: 'var(--muted)' }}>
+          Envia um chamado como se tivesse chegado de um canal de vendas, via <code>POST /tickets/</code>.
+        </p>
+      </div>
 
-      <form onSubmit={submit} style={{ display: 'grid', gap: 20, marginTop: 24 }}>
+      <form onSubmit={submit} style={{ display: 'grid', gap: 20, marginTop: 24, background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 24, padding: 28, boxShadow: 'var(--shadow)' }}>
         <Field>
           <Label>ID do pedido (externo)</Label>
           <Hint>Precisa ser único. Repetir um ID retorna erro 409.</Hint>
@@ -68,15 +67,14 @@ export default function NewTicketPage({ onView, onCreated }: { onView: (v: View)
 
         <Fieldset>
           <Fieldset.Legend>Origem</Fieldset.Legend>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 24px', marginTop: 8 }}>
+          <Tiles value={source} onChange={e => setSource(e.target.value)} name="source" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10, marginTop: 8 }}>
             {SOURCES.map(s => (
-              <Field key={s}>
-                <Radio name="source" value={s} checked={source === s} onChange={() => setSource(s)}>
-                  <Label isRegular>{s}</Label>
-                </Radio>
-              </Field>
+              <Tiles.Tile key={s} value={s}>
+                <Tiles.Icon><Icons.Globe /></Tiles.Icon>
+                <Tiles.Label>{s}</Tiles.Label>
+              </Tiles.Tile>
             ))}
-          </div>
+          </Tiles>
         </Fieldset>
 
         <Field>
@@ -100,7 +98,7 @@ export default function NewTicketPage({ onView, onCreated }: { onView: (v: View)
         )}
 
         <div style={{ display: 'flex', gap: 8 }}>
-          <Button isPrimary type="submit" disabled={busy}>
+          <Button isPrimary type="submit" disabled={busy} style={{ borderRadius: 12 }}>
             {busy ? <Spinner size="16" color="white" /> : 'Enviar chamado'}
           </Button>
           <Button type="button" onClick={() => onView('queue')}>Cancelar</Button>
