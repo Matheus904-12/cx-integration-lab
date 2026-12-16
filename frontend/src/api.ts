@@ -48,3 +48,14 @@ export const updateStatus = (id: number, status: Status) =>
 export interface Health { api: string; postgres: string; mongo: string }
 
 export const health = () => request<Health>('/health');
+
+export async function seedDemo(items: { source: string; customer_name: string; description: string }[]) {
+  const stamp = Date.now().toString(36).toUpperCase().slice(-5);
+  const prefix: Record<string, string> = { 'Mercado Livre': 'MLB', Shopee: 'SHP', Magalu: 'MGL', Amazon: 'AMZ' };
+  const results = await Promise.allSettled(
+    items.map((it, i) =>
+      createTicket({ ...it, external_id: `${prefix[it.source] ?? 'EXT'}-${stamp}${i}` })
+    )
+  );
+  return results.filter(r => r.status === 'fulfilled').length;
+}

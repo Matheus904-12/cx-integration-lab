@@ -15,8 +15,7 @@ import { Avatar } from '@zendeskgarden/react-avatars';
 import { Ellipsis, LG, MD, SM, Span, XL } from '@zendeskgarden/react-typography';
 import { ApiError, listTickets, updateStatus } from '../api';
 import { SOURCES, STATUSES, statusInfo, type Status, type Ticket } from '../types';
-import { MoreIcon, RefreshIcon } from '../components/icons';
-import TicketModal from '../components/TicketModal';
+import { Icons } from '../icons';
 
 const PAGE_SIZE = 8;
 const ALL = 'all';
@@ -27,7 +26,7 @@ const initials = (name: string) =>
 const fmt = (iso: string) =>
   new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
-export default function QueuePage({ refreshKey, goTo, search, onSearch }: { refreshKey: number; goTo: (v: 'new') => void; search: string; onSearch: (q: string) => void }) {
+export default function QueuePage({ refreshKey, goTo, search, onSearch, onOpen }: { refreshKey: number; goTo: (v: 'new') => void; search: string; onSearch: (q: string) => void; onOpen: (id: number) => void }) {
   const { addToast } = useToast();
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [loading, setLoading] = useState(true);
@@ -38,7 +37,6 @@ export default function QueuePage({ refreshKey, goTo, search, onSearch }: { refr
   const [auto, setAuto] = useState(false);
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<Set<number>>(new Set());
-  const [open, setOpen] = useState<Ticket | null>(null);
 
   const load = useCallback(async (silent = false) => {
     if (silent) setRefreshing(true);
@@ -75,7 +73,6 @@ export default function QueuePage({ refreshKey, goTo, search, onSearch }: { refr
     try {
       const updated = await updateStatus(ticket.id, status);
       setTickets(ts => ts.map(t => (t.id === updated.id ? updated : t)));
-      setOpen(o => (o && o.id === updated.id ? updated : o));
       toast('success', 'Status atualizado', `${ticket.external_id} agora está ${statusInfo(status).label.toLowerCase()}.`);
     } catch (e) {
       toast('error', 'Não foi possível atualizar', e instanceof ApiError ? e.message : 'Erro inesperado');
@@ -202,7 +199,7 @@ export default function QueuePage({ refreshKey, goTo, search, onSearch }: { refr
           <Grid.Col md={2} style={{ marginBottom: 8, textAlign: 'right' }}>
             <Tooltip content="Buscar chamados novos agora">
               <Button onClick={() => load(true)} disabled={refreshing}>
-                {refreshing ? <Spinner size="16" /> : <Button.StartIcon><RefreshIcon /></Button.StartIcon>}
+                {refreshing ? <Spinner size="16" /> : <Button.StartIcon><Icons.Retweet /></Button.StartIcon>}
                 Atualizar
               </Button>
             </Tooltip>
@@ -276,7 +273,7 @@ export default function QueuePage({ refreshKey, goTo, search, onSearch }: { refr
                             </Checkbox>
                           </Field>
                         </Cell>
-                        <Cell><Anchor href="#" onClick={e => { e.preventDefault(); setOpen(t); }}><b>{t.external_id}</b></Anchor></Cell>
+                        <Cell><Anchor href="#" onClick={e => { e.preventDefault(); onOpen(t.id); }}><b>{t.external_id}</b></Anchor></Cell>
                         <Cell>
                           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap' }}>
                             <Avatar size="extrasmall" backgroundColor="#1f73b7" foregroundColor="#fff" surfaceColor="#fff">
@@ -297,12 +294,12 @@ export default function QueuePage({ refreshKey, goTo, search, onSearch }: { refr
                           <Menu
                             button={props => (
                               <Button {...props} isBasic size="small" style={{ minWidth: 0, padding: 6 }} aria-label={`Ações do chamado ${t.external_id}`}>
-                                <Button.EndIcon><MoreIcon /></Button.EndIcon>
+                                <Button.EndIcon><Icons.ChevronDown /></Button.EndIcon>
                               </Button>
                             )}
                             onChange={change_ => {
                               const v = (change_ as { value?: string }).value;
-                              if (v === 'details') setOpen(t);
+                              if (v === 'details') onOpen(t.id);
                               else if (v) change(t, v as Status);
                             }}
                           >
@@ -329,7 +326,7 @@ export default function QueuePage({ refreshKey, goTo, search, onSearch }: { refr
         </div>
       )}
 
-      {open && <TicketModal ticket={open} onClose={() => setOpen(null)} onStatus={change} />}
+      
     </div>
   );
 }
