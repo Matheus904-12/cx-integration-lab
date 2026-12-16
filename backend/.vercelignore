@@ -1,0 +1,8 @@
+tests/
+*.db
+.env
+venv/
+__pycache__/
+.pytest_cache/
+Dockerfile
+.dockerignore

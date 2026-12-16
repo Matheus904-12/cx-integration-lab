@@ -43,18 +43,22 @@ Demonstrar competência na stack técnica da **BCR.CX**, focando em:
 
 ## 🚀 Deploy em produção
 
-**Backend (Zeabur, Docker):** aponte o serviço para a pasta `backend/` (há um `Dockerfile`). Variáveis de ambiente:
+> O Zeabur pausou os clusters compartilhados em dezembro de 2026, então a API passou a rodar na **Vercel** (FastAPI sem configuração extra).
+
+**Backend (Vercel):** crie um projeto novo importando este repositório, com **Root Directory = `backend`** (a Vercel detecta o FastAPI em `main.py`). Variáveis de ambiente:
 
 | Variável | Obrigatória | Para quê |
 |---|---|---|
 | `DATABASE_URL` | sim | String do PostgreSQL (Neon). Sem ela a API não sobe e o log diz o motivo. |
 | `MONGO_URI` | não | MongoDB Atlas, para os logs de auditoria. |
-| `ALLOWED_ORIGINS` | recomendado | Origens permitidas no CORS, separadas por vírgula (a URL do front na Vercel). |
+| `ALLOWED_ORIGINS` | recomendado | Origens permitidas no CORS, separadas por vírgula (a URL do front). |
 | `INGEST_API_KEY` | recomendado | Se definida, `POST` e `PATCH` exigem o header `X-API-Key`. |
 
-Configure o health check do serviço em `GET /health` (retorna 503 se o PostgreSQL cair).
+Depois do deploy, abra `/health`: deve responder `{"api":"ok","postgres":"ok",...}`.
 
-**Frontend (Vercel):** raiz `frontend/`. Variáveis: `VITE_API_URL` (URL pública da API) e, se usar chave, `VITE_API_KEY`. Atenção: variáveis `VITE_*` ficam visíveis no navegador, então a chave serve para a demo, não como segredo forte.
+**Frontend (Vercel):** raiz `frontend/`. Variáveis: `VITE_API_URL` (URL pública da API) e, se usar chave, `VITE_API_KEY`. Atenção: variáveis `VITE_*` ficam visíveis no navegador, então a chave serve para a demo, não como segredo forte. Após mudar a variável, faça um redeploy do front.
+
+**Outras hospedagens:** o `backend/Dockerfile` roda em qualquer serviço de contêiner (Render, Koyeb, Fly.io). Defina `PORT` e configure o health check em `GET /health`.
 
 **Testes:** `cd backend && pip install -r requirements-dev.txt && pytest`.
 
