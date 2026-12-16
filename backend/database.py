@@ -4,28 +4,36 @@ from sqlalchemy.orm import sessionmaker, declarative_base
 from pymongo import MongoClient
 from dotenv import load_dotenv
 
-# 1. Carrega as variáveis do arquivo .env
 load_dotenv()
 
-# --- Configuração SQL (Postgres/SQLAlchemy) ---
-# Usado para dados estruturados: Tickets, Usuários, Status
+# --- SQL (Postgres/SQLAlchemy): dados estruturados (tickets) ---
 SQLALCHEMY_DATABASE_URL = os.getenv("DATABASE_URL")
+if not SQLALCHEMY_DATABASE_URL:
+    raise RuntimeError(
+        "DATABASE_URL nao definida. Configure a variavel de ambiente "
+        "(ex.: postgresql://usuario:senha@host/banco ou sqlite:///./local.db)."
+    )
 
-# Cria o motor de conexão
-# (check_same_thread é apenas para SQLite, removemos se for Postgres real)
-connect_args = {"check_same_thread": False} if "sqlite" in SQLALCHEMY_DATABASE_URL else {}
+# Alguns provedores entregam 'postgres://', que o SQLAlchemy 2 nao aceita.
+if SQLALCHEMY_DATABASE_URL.startswith("postgres://"):
+    SQLALCHEMY_DATABASE_URL = SQLALCHEMY_DATABASE_URL.replace(
+        "postgres://", "postgresql://", 1
+    )
+
+is_sqlite = SQLALCHEMY_DATABASE_URL.startswith("sqlite")
+connect_args = {"check_same_thread": False} if is_sqlite else {}
 
 engine = create_engine(
-    SQLALCHEMY_DATABASE_URL, connect_args=connect_args
+    SQLALCHEMY_DATABASE_URL,
+    connect_args=connect_args,
+    # Descarta conexoes mortas (Neon suspende o banco quando ocioso).
+    pool_pre_ping=not is_sqlite,
 )
 
-# Cria a fábrica de sessões (cada requisição ganha uma sessão nova)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-
-# Base para criar os Models (Tabelas) depois
 Base = declarative_base()
 
-# Função para injetar o banco nas rotas (Dependency Injection)
+
 def get_db():
     db = SessionLocal()
     try:
@@ -33,16 +41,17 @@ def get_db():
     finally:
         db.close()
 
-# --- Configuração NoSQL (MongoDB/Pymongo) ---
-# Usado para logs brutos (Payloads de Webhooks, JSONs gigantes)
+
+# --- NoSQL (MongoDB/Pymongo): logs brutos de auditoria ---
 MONGO_URI = os.getenv("MONGO_URI")
 
-# Cliente Mongo (só conecta se tiver uma URI definida)
-mongo_client = MongoClient(MONGO_URI) if MONGO_URI else None
-mongo_db = mongo_client["bcr_integration_lab"] if mongo_client else None
+# Timeout curto: se o Mongo estiver fora, a API nao pode travar por 30s.
+mongo_client = (
+    MongoClient(MONGO_URI, serverSelectionTimeoutMS=3000) if MONGO_URI else None
+)
+mongo_db = mongo_client["bcr_integration_lab"] if mongo_client is not None else None
+
 
 def get_mongo():
-    """Retorna a coleção de logs do Mongo"""
-    if mongo_db is not None:
-        return mongo_db
-    return None
+    """Retorna o banco de logs do Mongo, ou None se nao configurado."""
+    return mongo_db
