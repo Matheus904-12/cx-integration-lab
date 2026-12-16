@@ -12,10 +12,10 @@ jobs:
   build-backend:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v4
     
     - name: Set up Python 3.11
-      uses: actions/setup-python@v3
+      uses: actions/setup-python@v5
       with:
         python-version: "3.11"
         
@@ -23,25 +23,28 @@ jobs:
       run: |
         cd backend
         python -m pip install --upgrade pip
-        pip install -r requirements.txt
-        
-    # Aqui poderíamos rodar testes (pytest), por enquanto só verifica se instala
+        pip install -r requirements-dev.txt
+
+    - name: Run tests
+      run: |
+        cd backend
+        python -m pytest -q
 
   # Job 2: Verifica se o Frontend React compila sem erros
   build-frontend:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v4
     
     - name: Set up Node.js
-      uses: actions/setup-node@v3
+      uses: actions/setup-node@v4
       with:
-        node-version: 18
+        node-version: 20
         
     - name: Install Dependencies
       run: |
         cd frontend
-        npm install
+        npm ci
         
     - name: Build Project
       run: |

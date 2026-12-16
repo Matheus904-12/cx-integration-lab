@@ -11,3 +11,10 @@ frontend/.env
 
 # Sistema
 .DS_Store
+# Banco local e segredos
+*.db
+.env
+backend/.env
+backend/venv/
+__pycache__/
+.pytest_cache/

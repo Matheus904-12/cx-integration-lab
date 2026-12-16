@@ -2,7 +2,7 @@
 
 > Um sistema Full Stack projetado para simular o ecossistema de atendimento ao cliente (CX), demonstrando a integração entre múltiplos canais de vendas (Marketplaces), bancos relacionais/não-relacionais e uma interface baseada no Design System da Zendesk.
 
-![Status](https://img.shields.io/badge/Status-Production-green)
+![CI](https://github.com/Matheus904-12/cx-integration-lab/actions/workflows/ci.yml/badge.svg)
 ![Zendesk Garden](https://img.shields.io/badge/UI-Zendesk%20Garden-blue)
 ![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009485)
 ![Postgres+Mongo](https://img.shields.io/badge/DB-Postgres%20%7C%20Mongo-lightgrey)
@@ -38,6 +38,25 @@ Demonstrar competência na stack técnica da **BCR.CX**, focando em:
 ### Infraestrutura & Banco de Dados
 -   **PostgreSQL (Neon.tech):** Armazena os Tickets estruturados (Status, IDs, Cliente).
 -   **MongoDB (Atlas):** Armazena o JSON bruto (`payload`) de cada requisição para fins de log e auditoria (padrão *Dual Write*).
+
+---
+
+## 🚀 Deploy em produção
+
+**Backend (Zeabur, Docker):** aponte o serviço para a pasta `backend/` (há um `Dockerfile`). Variáveis de ambiente:
+
+| Variável | Obrigatória | Para quê |
+|---|---|---|
+| `DATABASE_URL` | sim | String do PostgreSQL (Neon). Sem ela a API não sobe e o log diz o motivo. |
+| `MONGO_URI` | não | MongoDB Atlas, para os logs de auditoria. |
+| `ALLOWED_ORIGINS` | recomendado | Origens permitidas no CORS, separadas por vírgula (a URL do front na Vercel). |
+| `INGEST_API_KEY` | recomendado | Se definida, `POST` e `PATCH` exigem o header `X-API-Key`. |
+
+Configure o health check do serviço em `GET /health` (retorna 503 se o PostgreSQL cair).
+
+**Frontend (Vercel):** raiz `frontend/`. Variáveis: `VITE_API_URL` (URL pública da API) e, se usar chave, `VITE_API_KEY`. Atenção: variáveis `VITE_*` ficam visíveis no navegador, então a chave serve para a demo, não como segredo forte.
+
+**Testes:** `cd backend && pip install -r requirements-dev.txt && pytest`.
 
 ---
 
