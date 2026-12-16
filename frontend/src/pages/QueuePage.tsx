@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Breadcrumb } from '@zendeskgarden/react-breadcrumbs';
 import { Anchor, Button } from '@zendeskgarden/react-buttons';
-import { Checkbox, Field, Input, Label, Toggle } from '@zendeskgarden/react-forms';
+import { Checkbox, Field, MediaInput, Label, Toggle } from '@zendeskgarden/react-forms';
 import { Combobox, Field as DField, Label as DLabel, Option, Menu, Item } from '@zendeskgarden/react-dropdowns';
 import { Grid } from '@zendeskgarden/react-grid';
-import { Notification, Well, useToast, Title as NTitle, GlobalAlert } from '@zendeskgarden/react-notifications';
+import { Notification, useToast, Title as NTitle, GlobalAlert } from '@zendeskgarden/react-notifications';
 import { Progress, Skeleton, Spinner } from '@zendeskgarden/react-loaders';
 import { OffsetPagination } from '@zendeskgarden/react-pagination';
 import { Body, Cell, Head, HeaderCell, Row, Table } from '@zendeskgarden/react-tables';
@@ -12,9 +11,9 @@ import { Tab, TabList, TabPanel, Tabs } from '@zendeskgarden/react-tabs';
 import { Tag } from '@zendeskgarden/react-tags';
 import { Tooltip } from '@zendeskgarden/react-tooltips';
 import { Avatar } from '@zendeskgarden/react-avatars';
-import { Ellipsis, LG, MD, SM, Span, XL } from '@zendeskgarden/react-typography';
+import { Ellipsis, MD, Span } from '@zendeskgarden/react-typography';
 import { ApiError, listTickets, updateStatus } from '../api';
-import { SOURCES, STATUSES, statusInfo, type Status, type Ticket } from '../types';
+import { SOURCE_HUE, SOURCES, STATUSES, statusInfo, type Status, type Ticket } from '../types';
 import { Icons } from '../icons';
 
 const PAGE_SIZE = 8;
@@ -135,38 +134,42 @@ export default function QueuePage({ refreshKey, goTo, search, onSearch, onOpen }
         </GlobalAlert>
       )}
 
-      <Breadcrumb>
-        <Anchor href="#" onClick={e => e.preventDefault()}>Início</Anchor>
-        <Span>Fila de atendimento</Span>
-      </Breadcrumb>
+      <div className="rise" style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', marginBottom: 22 }}>
+        <div>
+          <span className="eyebrow">Fila de atendimento</span>
+          <h1 className="display" style={{ fontSize: 'clamp(2rem, 3.4vw, 2.8rem)', margin: '10px 0 0' }}>Todos os chamados</h1>
+        </div>
+        <Button isPrimary onClick={() => goTo('new')} style={{ borderRadius: 12 }}>
+          <Button.StartIcon><Icons.PlusCircleFill /></Button.StartIcon>
+          Novo chamado
+        </Button>
+      </div>
 
-      <XL tag="h1" style={{ margin: '8px 0 20px' }}>Fila de atendimento</XL>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 14, marginBottom: 22 }}>
+        {STATUSES.map(s => (
+          <button key={s.value} onClick={() => { setStatusFilter(s.value); setPage(1); }}
+            style={{ all: 'unset', cursor: 'pointer', boxSizing: 'border-box', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 20, padding: '16px 18px', boxShadow: statusFilter === s.value ? '0 0 0 2px var(--indigo)' : 'none' }}>
+            <span className="eyebrow">{s.label}</span>
+            <div className="gradient-num" style={{ fontSize: 40, lineHeight: 1.1, marginTop: 6 }}>
+              {loading ? <Skeleton width="40px" /> : tickets.filter(t => t.status === s.value).length}
+            </div>
+          </button>
+        ))}
+        <div style={{ background: 'var(--navy)', color: '#fff', borderRadius: 20, padding: '16px 18px' }}>
+          <span className="eyebrow" style={{ color: '#c9f24d' }}>Taxa de resolução</span>
+          <div style={{ fontSize: 40, lineHeight: 1.1, marginTop: 6, fontWeight: 500, letterSpacing: '-.04em' }}>{pct}%</div>
+          <Progress value={pct} size="small" color="#c9f24d" aria-label="Taxa de resolução" style={{ marginTop: 8 }} />
+        </div>
+      </div>
 
-      <Grid style={{ padding: 0, marginBottom: 20 }}>
-        <Grid.Row>
-          {STATUSES.map(s => (
-            <Grid.Col key={s.value} sm={6} md={3} style={{ marginBottom: 12 }}>
-              <Well isRecessed>
-                <SM>{s.label}</SM>
-                <LG isBold>{loading ? <Skeleton width="40px" /> : tickets.filter(t => t.status === s.value).length}</LG>
-              </Well>
-            </Grid.Col>
-          ))}
-        </Grid.Row>
-        <Grid.Row>
-          <Grid.Col>
-            <SM>Taxa de resolução: {pct}%</SM>
-            <Progress value={pct} size="small" aria-label="Taxa de resolução" style={{ marginTop: 4 }} />
-          </Grid.Col>
-        </Grid.Row>
-      </Grid>
-
+      <div style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 24, padding: 22, boxShadow: 'var(--shadow)' }}>
       <Grid style={{ padding: 0, marginBottom: 12 }}>
         <Grid.Row alignItems="end">
           <Grid.Col md={4} style={{ marginBottom: 8 }}>
             <Field>
               <Label>Buscar</Label>
-              <Input
+              <MediaInput
+                start={<Icons.Search />}
                 value={search}
                 placeholder="Pedido, cliente ou mensagem"
                 onChange={e => { onSearch(e.target.value); setPage(1); }}
@@ -276,25 +279,25 @@ export default function QueuePage({ refreshKey, goTo, search, onSearch, onOpen }
                         <Cell><Anchor href="#" onClick={e => { e.preventDefault(); onOpen(t.id); }}><b>{t.external_id}</b></Anchor></Cell>
                         <Cell>
                           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap' }}>
-                            <Avatar size="extrasmall" backgroundColor="#1f73b7" foregroundColor="#fff" surfaceColor="#fff">
+                            <Avatar size="extrasmall" backgroundColor="#1b2552" foregroundColor="#fff" surfaceColor="#fff">
                               <Avatar.Text>{initials(t.customer_name)}</Avatar.Text>
                             </Avatar>
                             {t.customer_name}
                           </span>
                         </Cell>
-                        <Cell><Tag hue="grey"><span>{t.source}</span></Tag></Cell>
+                        <Cell><Tag hue={SOURCE_HUE[t.source] ?? 'grey'}><span>{t.source}</span></Tag></Cell>
                         <Cell>
                           <Tooltip content={t.description} size="large">
                             <Ellipsis style={{ maxWidth: 180 }} tabIndex={0}>{t.description}</Ellipsis>
                           </Tooltip>
                         </Cell>
-                        <Cell><Tag hue={info.hue}><span>{info.label}</span></Tag></Cell>
+                        <Cell><Tag hue={info.hue}><Tag.Avatar><Icons.CircleSm /></Tag.Avatar><span>{info.label}</span></Tag></Cell>
                         <Cell>{fmt(t.created_at)}</Cell>
                         <Cell isMinimum>
                           <Menu
                             button={props => (
                               <Button {...props} isBasic size="small" style={{ minWidth: 0, padding: 6 }} aria-label={`Ações do chamado ${t.external_id}`}>
-                                <Button.EndIcon><Icons.ChevronDown /></Button.EndIcon>
+                                <Button.EndIcon><Icons.Overflow /></Button.EndIcon>
                               </Button>
                             )}
                             onChange={change_ => {
@@ -326,7 +329,7 @@ export default function QueuePage({ refreshKey, goTo, search, onSearch, onOpen }
         </div>
       )}
 
-      
+      </div>
     </div>
   );
 }
