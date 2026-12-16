@@ -73,7 +73,7 @@ const SystemPill = styled.div`
 const Composer = styled.div` border-top: 1px solid var(--line); padding: 12px 28px 18px; background: var(--surface); `;
 const Right = styled.aside` border-left: 1px solid var(--line); overflow-y: auto; min-height: 0; background: #fbfcff; padding: 18px; display: grid; gap: 16px; align-content: start; grid-auto-rows: max-content; `;
 const BotCard = styled.div`
-  flex-shrink: 0;
+  flex-shrink: 0; min-height: max-content; box-sizing: border-box;
   position: relative; overflow: hidden; background: var(--navy); color: #fff; border-radius: 20px; padding: 18px;
   &::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgb(138 153 255 / .28) 1px, transparent 1px); background-size: 16px 16px; opacity: .7; pointer-events: none; }
   > * { position: relative; }
@@ -387,11 +387,16 @@ export default function WorkspacePage({ store, selectedId, onSelect, refreshKey,
           <OrderedList size="small" style={{ color: '#fff', margin: 0, paddingLeft: 22 }}>
             {intent.intent.steps.map(s => <OrderedList.Item key={s}>{s}</OrderedList.Item>)}
           </OrderedList>
-          <div style={{ display: 'flex', gap: 6, marginTop: 14, alignItems: 'center' }}>
-            <Button size="small" onClick={() => { setMode('public'); setDraft(intent.intent.reply(selected.customer_name)); }} style={{ background: '#c9f24d', borderColor: '#c9f24d', color: '#0e152f', fontWeight: 600, borderRadius: 10 }}>Usar resposta</Button>
-            <Button size="small" onClick={applyMacro} style={{ background: 'transparent', borderColor: 'rgb(255 255 255 / .5)', color: '#fff', borderRadius: 10 }}>Aplicar macro</Button>
-            <Tooltip content="Útil"><IconButton size="small" aria-label="Sugestão útil" onClick={() => toast('success', 'Obrigado!', 'Feedback registrado só nesta demonstração.')} style={{ color: '#fff' }}><Icons.ThumbsUp /></IconButton></Tooltip>
-            <Tooltip content="Não ajudou"><IconButton size="small" aria-label="Sugestão não ajudou" onClick={() => toast('info', 'Anotado', 'Feedback registrado só nesta demonstração.')} style={{ color: '#fff' }}><Icons.ThumbsDown /></IconButton></Tooltip>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 14 }}>
+            <Button size="small" onClick={() => { setMode('public'); setDraft(intent.intent.reply(selected.customer_name)); }} style={{ background: '#c9f24d', borderColor: '#c9f24d', color: '#0e152f', fontWeight: 600, borderRadius: 10, whiteSpace: 'nowrap' }}>Usar resposta</Button>
+            <Button size="small" onClick={applyMacro} style={{ background: 'transparent', borderColor: 'rgb(255 255 255 / .5)', color: '#fff', borderRadius: 10, whiteSpace: 'nowrap' }}>Aplicar macro</Button>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 12, paddingTop: 10, borderTop: '1px solid rgb(255 255 255 / .14)' }}>
+            <SM style={{ color: '#c4cbe6' }}>Esta sugestão ajudou?</SM>
+            <div style={{ display: 'flex', gap: 2 }}>
+              <Tooltip content="Útil"><IconButton size="small" isBasic aria-label="Sugestão útil" onClick={() => toast('success', 'Obrigado!', 'Feedback registrado só nesta demonstração.')} style={{ color: '#fff' }}><Icons.ThumbsUp /></IconButton></Tooltip>
+              <Tooltip content="Não ajudou"><IconButton size="small" isBasic aria-label="Sugestão não ajudou" onClick={() => toast('info', 'Anotado', 'Feedback registrado só nesta demonstração.')} style={{ color: '#fff' }}><Icons.ThumbsDown /></IconButton></Tooltip>
+            </div>
           </div>
         </BotCard>
 
